@@ -38,9 +38,7 @@ def process_article_for_signals(
                     signal.entity_id = resolved.entity_id
                     signal.entity_name = resolved.entity_name
 
-            impact = scorer.score_signal(
-                signal.signal_type.value, signal.severity.value, [signal.entity_name]
-            )
+            impact = scorer.score_signal(signal.signal_type.value, signal.severity.value)
 
             _store_signal(article_id, signal, impact)
 

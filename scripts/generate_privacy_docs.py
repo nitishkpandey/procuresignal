@@ -44,21 +44,8 @@ def _retention(entry: PersonalDataTable) -> str:
     return f"{entry.retention_days} days from {entry.retention_column}"
 
 
-def render_personal_data_inventory(entries: Sequence[PersonalDataTable]) -> str:
-    """Return the operational data inventory as deterministic Markdown."""
-
-    lines = [
-        "# Personal data inventory",
-        "",
-        GENERATED_NOTICE,
-        "",
-        "This inventory is generated from the registry used by subject access, erasure,",
-        "and retention. A row with no subject link is an explicit no-personal-data",
-        "decision, not an unreviewed omission.",
-        "",
-        "| Table | Subject link | Purpose | Erasure | Retention | Note |",
-        "|---|---|---|---|---|---|",
-    ]
+def _table_rows(entries: Sequence[PersonalDataTable]) -> list[str]:
+    lines: list[str] = []
     for entry in sorted(entries, key=lambda item: item.table):
         lines.append(
             "| "
@@ -74,7 +61,25 @@ def render_personal_data_inventory(entries: Sequence[PersonalDataTable]) -> str:
             )
             + " |"
         )
-    return "\n".join(lines) + "\n"
+    return lines
+
+
+def render_personal_data_inventory(entries: Sequence[PersonalDataTable]) -> str:
+    """Return the operational data inventory as deterministic Markdown."""
+
+    lines = [
+        "# Personal data inventory",
+        "",
+        GENERATED_NOTICE,
+        "",
+        "This inventory is generated from the registry used by subject access, erasure,",
+        "and retention. A row with no subject link is an explicit no-personal-data",
+        "decision, not an unreviewed omission.",
+        "",
+        "| Table | Subject link | Purpose | Erasure | Retention | Note |",
+        "|---|---|---|---|---|---|",
+    ]
+    return "\n".join(lines + _table_rows(entries)) + "\n"
 
 
 def render_processing_record(entries: Sequence[PersonalDataTable]) -> str:
@@ -108,22 +113,7 @@ def render_processing_record(entries: Sequence[PersonalDataTable]) -> str:
         "| Table | Data-subject link | Purpose | Erasure action | Retention | Legal / operational note |",
         "|---|---|---|---|---|---|",
     ]
-    for entry in sorted(entries, key=lambda item: item.table):
-        lines.append(
-            "| "
-            + " | ".join(
-                (
-                    f"`{_cell(entry.table)}`",
-                    _cell(_subject_link(entry)),
-                    _cell(entry.purpose),
-                    _cell(entry.erasure.value),
-                    _cell(_retention(entry)),
-                    _cell(entry.retention_note or "—"),
-                )
-            )
-            + " |"
-        )
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines + _table_rows(entries)) + "\n"
 
 
 def generated_documents(

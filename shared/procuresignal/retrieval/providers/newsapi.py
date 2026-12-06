@@ -1,6 +1,5 @@
 """NewsAPI.org provider implementation."""
 
-import json
 import os
 from dataclasses import replace
 from datetime import datetime
@@ -9,11 +8,10 @@ from typing import Any, Optional
 import httpx
 
 from procuresignal.retrieval.base import (
-    FetchFailureCode,
-    FetchResult,
     NewsProvider,
     RawArticle,
     RetrievalFetchError,
+    parse_json_response,
 )
 from procuresignal.retrieval.registry import SourceDefinition
 
@@ -64,17 +62,7 @@ class NewsAPIProvider(NewsProvider):
         assert self.source is not None
         result = await self.fetcher.fetch(replace(self.source, endpoint_url=url), params)
         self.last_response_bytes += result.response_bytes
-        if not result.ok:
-            raise RetrievalFetchError(replace(result, response_bytes=self.last_response_bytes))
-        try:
-            return json.loads(result.content or b"{}")
-        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
-            raise RetrievalFetchError(
-                FetchResult(
-                    failure_code=FetchFailureCode.PARSER_ERROR,
-                    response_bytes=self.last_response_bytes,
-                )
-            ) from exc
+        return parse_json_response(result, total_bytes=self.last_response_bytes)
 
     async def health_check(self) -> bool:
         """Check if NewsAPI is accessible."""

@@ -1,0 +1,6 @@
+{
+  "entry": ["e2e/**/*.spec.ts", "__tests__/**/*.{test,spec}.{ts,tsx}"],
+  "project": ["**/*.{ts,tsx,mjs,css}"],
+  "playwright": { "config": ["playwright.config.ts"] },
+  "vitest": { "config": ["vitest.config.ts"] }
+}

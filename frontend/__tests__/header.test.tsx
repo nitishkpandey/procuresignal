@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,7 +7,12 @@ vi.mock("@/lib/api", () => ({
   getNotifications: vi.fn(),
   markNotificationRead: vi.fn(),
 }));
+vi.mock("@/lib/auth", () => ({
+  logout: vi.fn(),
+}));
+
 import * as api from "@/lib/api";
+import { logout } from "@/lib/auth";
 import { Header } from "@/components/header";
 import { useUserStore } from "@/store/user";
 
@@ -17,6 +22,7 @@ beforeEach(() => {
   // Call counts leak between cases otherwise, so an assertion that nothing was
   // fetched would pass or fail on test order.
   vi.clearAllMocks();
+  vi.mocked(logout).mockResolvedValue(undefined);
   localStorage.clear();
   useUserStore.setState({ user: authUser(), platformLanguage: "en" });
   vi.mocked(api.getNotifications).mockResolvedValue({
@@ -64,7 +70,8 @@ describe("Header", () => {
     expect(screen.queryByText("Viewing as")).not.toBeInTheDocument();
     expect(screen.getByText("buyer@example.com")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
-    expect(useUserStore.getState().user).toBeNull();
+    expect(logout).toHaveBeenCalledOnce();
+    await waitFor(() => expect(useUserStore.getState().user).toBeNull());
   });
 
   it("uses the selected platform language for shell labels", () => {

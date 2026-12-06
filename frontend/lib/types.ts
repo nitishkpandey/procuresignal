@@ -56,7 +56,7 @@ export interface SearchFeedbackPayload {
   mode: SearchMode;
 }
 
-export interface ImpactDriver {
+interface ImpactDriver {
   event_key: string;
   risk_type: string;
   severity: string;
@@ -167,7 +167,7 @@ export interface MessageListResponse {
   total_count: number;
 }
 
-export type ChatFrameType = "start" | "stream" | "end" | "error";
+type ChatFrameType = "start" | "stream" | "end" | "error";
 
 export interface ChatFrame {
   type: ChatFrameType;
@@ -254,9 +254,9 @@ export interface NotificationListResponse {
 }
 
 /** Which retrievers or reasoning steps produced a run. `failed` runs carry a reason. */
-export type AnalysisStatus = "running" | "completed" | "failed";
+type AnalysisStatus = "running" | "completed" | "failed";
 
-export type RecommendationStatus = "proposed" | "approved" | "rejected";
+type RecommendationStatus = "proposed" | "approved" | "rejected";
 
 export interface AnalysisRecommendation {
   ordinal: number;
@@ -270,7 +270,7 @@ export interface AnalysisRecommendation {
   decision_note: string | null;
 }
 
-export interface AnalysisStep {
+interface AnalysisStep {
   ordinal: number;
   kind: string;
   tool_name: string | null;

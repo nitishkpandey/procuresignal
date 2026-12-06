@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List
 
 
 @dataclass
@@ -16,9 +15,7 @@ class ImpactScore:
 class RiskScorer:
     """Scores the impact and risk of detected signals."""
 
-    def score_signal(
-        self, signal_type: str, severity: str, affected_entities: List[str]
-    ) -> ImpactScore:
+    def score_signal(self, signal_type: str, severity: str) -> ImpactScore:
         base_scores = {
             "bankruptcy": {
                 "procurement": 0.95,

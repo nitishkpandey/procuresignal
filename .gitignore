@@ -33,7 +33,9 @@ wheels/
 .pytest_cache/
 .coverage
 .coverage *
+.coverage.*
 coverage.xml
+coverage *.xml
 htmlcov/
 .tox/
 .hypothesis/
@@ -56,7 +58,6 @@ logs/
 *.sqlite3
 
 # Docker
-.dockerignore
 
 # Pre-commit
 .pre-commit-config.yaml.bak

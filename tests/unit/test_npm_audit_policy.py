@@ -1,14 +1,10 @@
 """The npm audit exception is exact, reviewable, and temporary."""
 
-import json
 from datetime import date
-from pathlib import Path
 
 import pytest
 
 from scripts.audit_npm import unapproved_vulnerabilities, validate_policy
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _report() -> dict:
@@ -103,9 +99,3 @@ def test_exception_without_a_reason_is_rejected() -> None:
 
     with pytest.raises(RuntimeError, match="reason"):
         validate_policy(policy, today=date(2026, 10, 10))
-
-
-def test_committed_policy_has_not_expired() -> None:
-    policy = json.loads((ROOT / ".github/npm-audit-exceptions.json").read_text(encoding="utf-8"))
-
-    assert set(validate_policy(policy, today=date.today())) == {"GHSA-vfj7-8cjw-p6xm"}

@@ -1,7 +1,8 @@
 """Base provider interface for news sources."""
 
+import json
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Optional
@@ -50,6 +51,21 @@ class RetrievalFetchError(RuntimeError):
     def __init__(self, result: FetchResult) -> None:
         self.result = result
         super().__init__((result.failure_code or FetchFailureCode.NETWORK_ERROR).value)
+
+
+def parse_json_response(result: FetchResult, *, total_bytes: int) -> dict:
+    """Decode a fetched JSON document while retaining total provider bandwidth."""
+    if not result.ok:
+        raise RetrievalFetchError(replace(result, response_bytes=total_bytes))
+    try:
+        payload = json.loads(result.content or b"{}")
+        if not isinstance(payload, dict):
+            raise ValueError("provider JSON must contain an object")
+        return payload
+    except ValueError as exc:
+        raise RetrievalFetchError(
+            FetchResult(failure_code=FetchFailureCode.PARSER_ERROR, response_bytes=total_bytes)
+        ) from exc
 
 
 @dataclass

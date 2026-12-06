@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { NotificationBell } from "@/components/notification-bell";
 import { updatePlatformLanguage } from "@/lib/api";
+import { logout } from "@/lib/auth";
 import { LANGUAGE_OPTIONS, t, type TranslationKey } from "@/lib/i18n";
 import { useUserStore } from "@/store/user";
 
@@ -88,7 +89,11 @@ export function Header() {
           <span className="max-w-[220px] truncate font-medium text-slate-800">{user?.email}</span>
           <button
             type="button"
-            onClick={clearUser}
+            onClick={() => {
+              void logout()
+                .catch(() => undefined)
+                .finally(clearUser);
+            }}
             className="rounded px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-white hover:text-slate-950"
           >
             {t(language, "nav.signOut")}
