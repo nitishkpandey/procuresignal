@@ -17,7 +17,6 @@ import type {
   SearchFeedbackPayload,
   SearchResponse,
   ImpactListResponse,
-  SupplierImpact,
   AnalysisDetail,
   AnalysisListResponse,
   AnalysisRecommendation,
@@ -110,11 +109,6 @@ export async function getImpact(): Promise<ImpactListResponse> {
   return data;
 }
 
-export async function getSupplierImpact(publicId: string): Promise<SupplierImpact> {
-  const { data } = await client.get(`/api/impact/${publicId}`);
-  return data;
-}
-
 export async function getArticle(
   id: number,
   opts: { language?: string } = {},
@@ -157,10 +151,6 @@ export async function updateRiskEventStatus(
 ): Promise<RiskEvent> {
   const { data } = await client.patch(`/api/risk-events/${id}/status`, { status });
   return data;
-}
-
-export async function markRead(id: number): Promise<void> {
-  await client.post(`/api/articles/${id}/read`);
 }
 
 export async function getPreferences(): Promise<Preferences | null> {

@@ -49,7 +49,7 @@ const PREFERENCE_GROUPS: {
   },
 ];
 
-export function emptyPreferences(userId: string, platformLanguage = "en"): Preferences {
+function emptyPreferences(userId: string, platformLanguage = "en"): Preferences {
   return {
     user_id: userId,
     interested_categories: [],

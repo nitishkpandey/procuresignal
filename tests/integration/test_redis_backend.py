@@ -8,12 +8,15 @@ from redis.asyncio import Redis
 
 from api.rate_limit import RedisWindow
 
+TEST_URL = os.getenv("TEST_REDIS_URL") or os.getenv("REDIS_URL")
 
-@pytest.mark.skipif(not os.getenv("REDIS_URL"), reason="REDIS_URL is required")
+
+@pytest.mark.skipif(not TEST_URL, reason="TEST_REDIS_URL is required")
 async def test_attempt_window_is_shared_between_real_redis_clients() -> None:
     """Two API replicas must consume the same attempt budget."""
 
-    url = os.environ["REDIS_URL"]
+    assert TEST_URL is not None
+    url = TEST_URL
     first_client = Redis.from_url(url, decode_responses=False)
     second_client = Redis.from_url(url, decode_responses=False)
     key = f"integration:{uuid4()}"

@@ -14,7 +14,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PACKAGE_DIR = ROOT / "frontend"
-DEFAULT_POLICY = ROOT / ".github" / "npm-audit-exceptions.json"
 BLOCKING_SEVERITIES = {"high", "critical"}
 SEVERITY_RANK = {"high": 1, "critical": 2}
 
@@ -151,11 +150,13 @@ def _run_audit(package_dir: Path, *, production_only: bool) -> Mapping[str, Any]
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package-dir", type=Path, default=DEFAULT_PACKAGE_DIR)
-    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    parser.add_argument("--policy", type=Path)
     args = parser.parse_args(argv)
 
-    policy = json.loads(args.policy.read_text(encoding="utf-8"))
-    allowed = validate_policy(policy, today=date.today())
+    allowed = {}
+    if args.policy is not None:
+        policy = json.loads(args.policy.read_text(encoding="utf-8"))
+        allowed = validate_policy(policy, today=date.today())
 
     production_failures = unapproved_vulnerabilities(
         _run_audit(args.package_dir, production_only=True), allowed={}

@@ -9,14 +9,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import BaseModel
 
 
-class NewsRetrievalRun(BaseModel):
-    __tablename__ = "news_retrieval_runs"
+class RetrievalCounters:
+    """Counters shared by a retrieval run and its individual source outcomes."""
 
-    run_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    status: Mapped[str] = mapped_column(String(30), nullable=False)
-    registry_version: Mapped[str] = mapped_column(String(255), nullable=False)
-    lease_owner: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    lease_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     attempted_count: Mapped[int] = mapped_column(
         Integer, default=0, server_default="0", nullable=False
     )
@@ -38,6 +33,16 @@ class NewsRetrievalRun(BaseModel):
     failed_count: Mapped[int] = mapped_column(
         Integer, default=0, server_default="0", nullable=False
     )
+
+
+class NewsRetrievalRun(RetrievalCounters, BaseModel):
+    __tablename__ = "news_retrieval_runs"
+
+    run_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    status: Mapped[str] = mapped_column(String(30), nullable=False)
+    registry_version: Mapped[str] = mapped_column(String(255), nullable=False)
+    lease_owner: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    lease_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
@@ -47,7 +52,7 @@ class NewsRetrievalRun(BaseModel):
     __table_args__ = (Index("idx_retrieval_run_status_lease", "status", "lease_expires_at"),)
 
 
-class NewsRetrievalSourceOutcome(BaseModel):
+class NewsRetrievalSourceOutcome(RetrievalCounters, BaseModel):
     __tablename__ = "news_retrieval_source_outcomes"
 
     run_id: Mapped[int] = mapped_column(
@@ -55,21 +60,6 @@ class NewsRetrievalSourceOutcome(BaseModel):
     )
     source_id: Mapped[str] = mapped_column(String(255), nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
-    attempted_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    fetched_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    accepted_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    inserted_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    duplicate_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
     within_run_duplicate_count: Mapped[int] = mapped_column(
         Integer, default=0, server_default="0", nullable=False
     )
@@ -77,12 +67,6 @@ class NewsRetrievalSourceOutcome(BaseModel):
         Integer, default=0, server_default="0", nullable=False
     )
     response_bytes: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    rejected_count: Mapped[int] = mapped_column(
-        Integer, default=0, server_default="0", nullable=False
-    )
-    failed_count: Mapped[int] = mapped_column(
         Integer, default=0, server_default="0", nullable=False
     )
     started_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)

@@ -9,7 +9,7 @@ from procuresignal.models import Base, Organization
 from procuresignal.operations.recovery import create_backup, restore_drill
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-pytestmark = pytest.mark.postgres
+pytestmark = [pytest.mark.postgres, pytest.mark.recovery]
 
 
 async def _insert_restore_proof(url: str) -> None:

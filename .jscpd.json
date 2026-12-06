@@ -1,0 +1,20 @@
+{
+  "minLines": 12,
+  "minTokens": 80,
+  "threshold": 0,
+  "format": ["python", "typescript", "tsx", "javascript", "bash"],
+  "reporters": ["console"],
+  "ignore": [
+    "**/__pycache__/**",
+    "**/__tests__/**",
+    "frontend/e2e/**",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "frontend/.next/**",
+    "frontend/node_modules/**",
+    "frontend/coverage/**",
+    "frontend/test-results/**",
+    "frontend/playwright-report/**",
+    "frontend/next-env.d.ts"
+  ]
+}

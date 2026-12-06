@@ -1,10 +1,10 @@
 import type { ChatFrame } from "@/lib/types";
 
-export function wsBaseUrl(): string {
+function wsBaseUrl(): string {
   return process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
 }
 
-export const WEBSOCKET_BEARER_SUBPROTOCOL = "bearer";
+const WEBSOCKET_BEARER_SUBPROTOCOL = "bearer";
 
 export interface ChatSocketHandlers {
   onFrame: (frame: ChatFrame) => void;

@@ -13,7 +13,7 @@ and shows each user a personalized feed based on their company preferences.
 
 Users can:
 
-- Sign in with a company email.
+- Register or sign in with email and password in an organization-scoped account.
 - Save preferences for suppliers, locations, categories, and miscellaneous risk signals.
 - See a personalized procurement news feed.
 - Search and open detailed article views.
@@ -226,37 +226,11 @@ In interview language:
 
 ## 5. Is This Web Application Agentic?
 
-The best interview answer is nuanced:
+Supplier analysis is the agentic component. It uses a bounded tool loop to inspect stored supplier risks and produce proposed mitigations. The service verifies evidence references against recorded risk events. A separate role-checked endpoint records a human decision and its audit evidence.
 
-ProcureSignal is partially agentic, but it is not a fully autonomous multi-agent system yet.
+Ingestion, scoring, scheduling, and notification delivery use deterministic workflows. ERP actions require a separately designed integration and authorization contract.
 
-It is agentic in these ways:
-
-- It runs scheduled jobs without the user manually triggering every step.
-- It monitors external sources and updates the feed automatically.
-- It enriches, classifies, ranks, and surfaces signals based on user preferences.
-- The chat assistant can answer questions using the user's live feed context.
-- The system makes some autonomous decisions, such as what to include, exclude, rank, and retain.
-
-It is not fully agentic in these ways:
-
-- It does not independently plan multi-step actions.
-- It does not negotiate with suppliers or execute procurement workflows.
-- It does not choose tools dynamically based on goals.
-- It does not close the loop by taking external business actions such as creating purchase orders,
-  sending alerts to suppliers, or updating ERP systems.
-
-Strong interview phrasing:
-
-> I would call ProcureSignal a workflow-agentic intelligence system, not a fully autonomous agent. It autonomously monitors, enriches, ranks, and answers questions over procurement signals, but it still keeps humans in the decision loop for procurement actions.
-
-Future versions could become more agentic by adding:
-
-- Alert agents.
-- Supplier impact analysis agents.
-- Mitigation recommendation agents.
-- ERP/ticket creation agents.
-- Human approval workflows.
+Use the [local demo](demo.md) to show the feed, keyword search, watchlist, notification, evidence, and approval without live provider credentials.
 
 ## 6. What Makes This Application Special For Data Engineering / AI Engineering Interviews?
 
@@ -435,7 +409,7 @@ Solution:
 | Celery/Redis vs simple background tasks | Celery worker queues | More production-like and scalable | More operational complexity |
 | NewsAPI/RSS vs premium data feeds | Public/free-ish APIs | Easy to develop and demo | Coverage and reliability limitations |
 | Low-cost LLM model vs strongest model | Cheap model with token caps | Lower cost | Lower reasoning quality in edge cases |
-| Simple company email login vs full authentication | Lightweight login | Fast demo and low complexity | Not production-grade security |
+| Self-hosted authentication | Passwords, organization memberships, and revocable sessions | Tenant-aware foundation | Enterprise SSO requires identity-provider integration |
 | Docker Compose vs Kubernetes | Docker Compose | Great for local development and demos | Not full production orchestration |
 | Translation via app/LLM flow vs full localization platform | Lightweight multilingual support | Enough for demo and European use case | Not a complete enterprise i18n process |
 
@@ -447,14 +421,14 @@ Good interview summary:
 
 ### Product Features
 
-- Full authentication with OAuth, SSO, and organization-level tenant management.
+- Enterprise identity-provider integration with SSO and SCIM.
 - Email digest every morning with four preference categories:
   - Supplier
   - Location
   - Categories
   - Misc risk signals
 - Real-time alerts for high-severity events.
-- Slack, Teams, and email notifications.
+- Email, Slack, and Teams delivery alongside the in-app channel.
 - Watchlists for suppliers, regions, commodities, and products.
 - Advanced dashboards for category managers and procurement leaders.
 - Saved searches and alert rules.
@@ -530,7 +504,7 @@ Use this as a 60-second answer:
 
 Do not oversell it as a finished enterprise platform. A strong answer is:
 
-> This is a production-style prototype with serious engineering foundations. It proves the core architecture and product value, but a real enterprise rollout would need stronger auth, supplier master-data integration, better observability, richer data contracts, security hardening, and more advanced ML evaluation.
+> This is a production-style prototype with serious engineering foundations. It proves the core architecture and product value, but a real enterprise rollout would need a hosting and data-residency decision, validated vendor integrations, commercial content rights, privacy review, and search and inference evaluation against representative customer workloads.
 
 That honesty actually makes the project sound more senior, because it shows that you understand
 the difference between a demo, an MVP, and a production enterprise system.

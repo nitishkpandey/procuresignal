@@ -4,7 +4,8 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
-from xml.etree.ElementTree import iterparse
+
+from defusedxml.ElementTree import iterparse
 
 from procuresignal.retrieval.base import NewsProvider, RawArticle
 from procuresignal.retrieval.catalog import REGISTRY_VERSION
@@ -66,7 +67,7 @@ def _designation_identity(element: object) -> tuple[str, str]:
 
 def _earliest_revisions(path: Path) -> dict[str, str]:
     earliest: dict[str, str] = {}
-    for _, element in iterparse(path, events=("end",)):
+    for _, element in iterparse(path, events=("end",), forbid_dtd=True):
         if _local(element.tag) == "sanctionEntity":
             reference, revision = _designation_identity(element)
             earliest[reference] = min(revision, earliest.get(reference, revision))
@@ -77,7 +78,7 @@ def _earliest_revisions(path: Path) -> dict[str, str]:
 def _records(path: Path) -> Iterator[tuple[str, str, bool, str, datetime, list[str]]]:
     _check_xml(path)
     earliest = _earliest_revisions(path)
-    for _, element in iterparse(path, events=("end",)):
+    for _, element in iterparse(path, events=("end",), forbid_dtd=True):
         if _local(element.tag) != "sanctionEntity":
             continue
         reference, revision = _designation_identity(element)

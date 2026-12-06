@@ -16,7 +16,7 @@ import time
 from fastapi import Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, Histogram, generate_latest
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.routing import Match, Route
+from starlette.routing import Route
 
 logger = logging.getLogger(__name__)
 
@@ -160,20 +160,9 @@ UNMATCHED_PATH = "<unmatched>"
 
 
 def route_template(request: Request) -> str:
-    """The registered path pattern for a request, or a single shared label.
-
-    The application is read from the request scope rather than from what was handed to
-    the middleware: `add_middleware` passes the next app in the chain, which is another
-    middleware and has no routing table.
-    """
-
-    app = request.scope.get("app")
-    for route in getattr(app, "routes", []):
-        if isinstance(route, Route):
-            match, _ = route.matches(request.scope)
-            if match is not Match.NONE:
-                return route.path
-    return UNMATCHED_PATH
+    """Read the selected route from the scope after the router has dispatched."""
+    route = request.scope.get("route")
+    return route.path if isinstance(route, Route) else UNMATCHED_PATH
 
 
 def record_pipeline_success(stage: str, *, at: float | None = None) -> None:
@@ -233,14 +222,16 @@ class MetricsMiddleware(BaseHTTPMiddleware):
         if request.url.path == METRICS_PATH:
             return await call_next(request)
 
-        path = route_template(request)
         started = time.perf_counter()
         try:
             response = await call_next(request)
         except Exception:
-            HTTP_REQUESTS.labels(method=request.method, path=path, status="500").inc()
+            HTTP_REQUESTS.labels(
+                method=request.method, path=route_template(request), status="500"
+            ).inc()
             raise
 
+        path = route_template(request)
         HTTP_REQUESTS.labels(
             method=request.method, path=path, status=str(response.status_code)
         ).inc()
